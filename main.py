@@ -22,13 +22,28 @@ print(y_test.shape)
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.preprocessing import OrdinalEncoder
 from sklearn.compose import ColumnTransformer
-
-transformer = ColumnTransformer(transformers=[
-                ('pf1' ,OrdinalEncoder(categories=[['male','female']]),['sex']),
-                ('pf2' ,OrdinalEncoder(categories=[['no','yes']]),['smoker']),
-                ('pf3' ,OneHotEncoder(sparse_output=False,drop='first'),['region'])],
-                remainder='passthrough')
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
 
 
-print(transformer.fit_transform(x_train).shape)
-print(transformer.transform(x_test).shape)
+ohe = OneHotEncoder(drop = 'first' , sparse_output = False )
+x_train_s_sm_reg = ohe.fit_transform(x_train[['sex' , 'smoker','region']])
+x_test_s_sm_reg = ohe.fit_transform(x_test[['sex','smoker','region']])
+print(x_train_s_sm_reg.shape)
+
+
+x_train_age_bmi_children = x_train.drop(columns =['smoker', 'region','sex']).values
+x_test_age_bmi_children = x_test.drop(columns =['smoker', 'region','sex']).values
+print(x_train_age_bmi_children.shape)
+
+
+x_train_transform = np.concatenate((x_train_age_bmi_children ,x_train_s_sm_reg) , axis = 1)
+print(x_train_transform.shape)
+
+
+
+transformers = ColumnTransformer(transformers=[
+    ('pf1',OneHotEncoder(sparse_output=False, drop='first'),['sex','smoker','region'])
+],remainder='passthrough')
+
+print(transformers.fit_transform(x_train).shape)
