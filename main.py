@@ -17,3 +17,18 @@ print(x_train.shape)
 print(x_test.shape)
 print(y_train.shape)
 print(y_test.shape)
+
+
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.preprocessing import OrdinalEncoder
+from sklearn.compose import ColumnTransformer
+
+transformer = ColumnTransformer(transformers=[
+                ('pf1' ,OrdinalEncoder(categories=[['male','female']]),['sex']),
+                ('pf2' ,OrdinalEncoder(categories=[['no','yes']]),['smoker']),
+                ('pf3' ,OneHotEncoder(sparse_output=False,drop='first'),['region'])],
+                remainder='passthrough')
+
+
+print(transformer.fit_transform(x_train).shape)
+print(transformer.transform(x_test).shape)
